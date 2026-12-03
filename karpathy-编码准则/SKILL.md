@@ -1,6 +1,7 @@
 ---
 name: karpathy-编码准则
 description: 减少常见LLM编码错误的行为准则。在编写、审查或重构代码时使用，以避免过度复杂化、进行精确修改、揭示假设并定义可验证的成功标准。
+license: MIT
 ---
 
 # Karpathy准则

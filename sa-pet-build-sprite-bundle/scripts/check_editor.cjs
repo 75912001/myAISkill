@@ -21,7 +21,7 @@ function checkEditor(assetRoot, bundleDir, spriteIdText) {
   // 加载展示页实际使用的离线校验器, 跟随项目的动作与事件约定.
   const context = vm.createContext({});
   vm.runInContext(fs.readFileSync(path.join(library, '动画依赖.js'), 'utf8'), context);
-  const {readYaml, validateDocuments, directions, petActions, audioCatalog} = context.PetAnimationDependencies;
+  const {readYaml, validateDocuments, directions, petActions, audioCatalog, petFaintSoundIds} = context.PetAnimationDependencies;
   const config = readYaml(fs.readFileSync(path.join(bundleDir, 'sprite.yaml'), 'utf8'));
   if (config?.sprite?.length !== 1 || config.sprite[0].id !== spriteId) {
     throw new Error('sprite.yaml 必须只包含精灵 ' + spriteId);
@@ -37,6 +37,7 @@ function checkEditor(assetRoot, bundleDir, spriteIdText) {
       ['攻击出手', sprite.attackActionSoundFrameNumberList, sprite.attackActionSoundIdList, audioCatalog.petAttackIds],
       ['攻击命中', sprite.attackImpactFrameNumberList, sprite.attackImpactSoundIdList, audioCatalog.petImpactIds],
       ['行走', sprite.walkActionSoundFrameNumberList, sprite.walkActionSoundIdList, audioCatalog.petWalkIds],
+      ['倒下', sprite.faintActionSoundFrameNumberList, sprite.faintActionSoundIdList, petFaintSoundIds ?? []],
     ]) {
       if (!Array.isArray(ids) || !Array.isArray(positions)) continue;
       ids.forEach((id, i) => {
@@ -56,7 +57,12 @@ function checkEditor(assetRoot, bundleDir, spriteIdText) {
 
   // 静音 ID 是正式事件, 没有对应的声音文件.
   const sounds = new Map(audioCatalog.sounds.map(sound => [sound.id, sound.file]));
-  const events = [...sprite.attackActionSoundIdList, ...sprite.attackImpactSoundIdList, ...(sprite.walkActionSoundIdList ?? [])];
+  const events = [
+    ...sprite.attackActionSoundIdList,
+    ...sprite.attackImpactSoundIdList,
+    ...(sprite.walkActionSoundIdList ?? []),
+    ...(sprite.faintActionSoundIdList ?? []),
+  ];
   for (const id of new Set(events)) {
     if (audioCatalog.silentIds.includes(id)) continue;
     const file = sounds.get(id);

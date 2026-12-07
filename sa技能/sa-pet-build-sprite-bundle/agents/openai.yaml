@@ -1,4 +1,0 @@
-interface:
-  display_name: "SA 宠物精灵四件套"
-  short_description: "从宠物散帧和已核实的动作配置生成无损图集, 帧表和离线动画展示页"
-  default_prompt: "使用 $sa-pet-build-sprite-bundle 为指定宠物目录生成无损图集, 帧表, 动画音效配置和展示页."

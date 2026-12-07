@@ -132,18 +132,20 @@ def _from_original(pet_dir, slot, evidence):
             fields = {}
             if action == "attack":
                 fields = _attack_events(events)
-            elif action == "walk":
+            elif action in ("walk", "faint"):
+                # 即使当前方向静音, 也参与八方向一致性检查.
                 pairs = [(i, e) for i, e in enumerate(events, 1) if e]
-                fields = {"walkActionSoundFrameNumberList": [i for i, _ in pairs],
-                          "walkActionSoundIdList": [e for _, e in pairs]}
+                fields = {f"{action}ActionSoundFrameNumberList": [i for i, _ in pairs],
+                          f"{action}ActionSoundIdList": [e for _, e in pairs]}
             elif any(events):
                 raise ValueError(f"槽 {slot} {direction}.{action} 存在宠物格式无法表达的逐帧事件")
             for key, values in fields.items():
                 if entry.setdefault(key, values) != values:
                     raise ValueError(f"槽 {slot} 的 {key} 在各方向不同, 请核对共享事件")
-    if not entry.get("walkActionSoundFrameNumberList"):
-        entry.pop("walkActionSoundFrameNumberList", None)
-        entry.pop("walkActionSoundIdList", None)
+    for action in ("walk", "faint"):
+        if not entry.get(f"{action}ActionSoundFrameNumberList"):
+            entry.pop(f"{action}ActionSoundFrameNumberList", None)
+            entry.pop(f"{action}ActionSoundIdList", None)
     ids = _frames(entry)
     _match_loose_frames(pet_dir, ids, required=True)
     desc = f"{evidence} 的动作.sqlite3 与 8001动作装入.sqlite3, 槽 {slot}, 外观 {graphic_id}"
@@ -189,4 +191,7 @@ def resolve_sprite(pet_dir: Path, assets_root: Path, catalog: Path | None = None
         ids = _frames(entry)
         _match_loose_frames(pet_dir, ids)
         return _draft(entry), ids, f"{source}, 角色 {character_id} 转宠物 {pet_id}"
-    return _from_original(pet_dir, pet_id, assets_root.parent / "csa_8.0" / "逆向信息")
+    evidence = assets_root.parent / "原版资料" / "csa_8.0" / "逆向信息"
+    if not evidence.is_dir():
+        evidence = assets_root.parent / "csa_8.0" / "逆向信息"
+    return _from_original(pet_dir, pet_id, evidence)
